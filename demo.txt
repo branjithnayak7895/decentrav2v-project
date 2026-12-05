@@ -1,0 +1,26 @@
+Terminal 1 — Start Ganache + Broker
+
+// bash
+# Start Ganache (with deterministic seed so wallet keys stay in sync)
+ganache --port 8545 --chain.chainId 1337 --wallet.seed "candy maple cake sugar pudding cream honey rich smooth crumble sweet treat" --wallet.totalAccounts 10
+ 
+# In another tab or after deploying:
+python scripts/run_broker.py
+
+Terminal 2 — Vehicle A (triggers accident)
+
+// bash
+source venv/Scripts/activate
+python scripts/run_vehicle.py CAR-001 --accident-after 5
+
+Terminal 3 — Vehicle B (receives & verifies)
+
+// bash
+source venv/Scripts/activate
+python scripts/run_vehicle.py CAR-002 --accident-after 0
+
+Terminal 4 — Vehicle C (receives & verifies)
+
+// bash
+source venv/Scripts/activate
+python scripts/run_vehicle.py CAR-003 --accident-after 0

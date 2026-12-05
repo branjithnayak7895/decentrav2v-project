@@ -1,0 +1,45 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+myenv/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Blockchain artifacts
+deployment/*.json
+contracts/build/
+node_modules/
+contracts/node_modules/
+contracts/.openzeppelin/
+
+# Ganache
+ganache-data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

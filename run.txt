@@ -1,0 +1,149 @@
+Open Terminal 1 and run:
+
+// bash
+# Navigate to project
+cd C:\avi-major-project
+ 
+# Activate Python environment
+venv\Scripts\activate
+ 
+# Start Ganache blockchain
+// bash
+ganache --port 8545 --chain.chainId 1337 --wallet.deterministic
+
+What this does: Starts a local Ethereum blockchain with 10 fake accounts (each with 1000 ETH). This is where vehicle identities and emergency records are stored permanently.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Step 2: Start the Message Broker
+
+Open Terminal 2 and run:
+
+// bash
+# Navigate to project
+cd C:\avi-major-project
+ 
+# Activate Python environment
+venv\Scripts\activate
+ 
+# Start the WebSocket broker
+python scripts/run_broker.py
+
+What this does: Starts a message relay server that vehicles connect to. When Vehicle A sends an emergency, the broker forwards it to Vehicle B and Vehicle C. This simulates V2X radio communication.
+
+You'll see:
+
+════════════════════════════════════════════════════════════
+  DecentraV2V WebSocket Broker
+════════════════════════════════════════════════════════════
+  Listening on: ws://127.0.0.1:8765
+
+────────────────────────────────────────────────────────────────────────────────
+
+Step 3: Run Vehicle A (Triggers Accident)
+
+Open Terminal 3 and run:
+
+// bash
+cd C:\avi-major-project
+venv\Scripts\activate
+python scripts/run_vehicle.py CAR-001 --accident-after 5
+
+What this does: Runs Vehicle CAR-001 as an independent process. After 5 ticks (~10 seconds), it:
+1. Triggers an accident (hard braking at high speed)
+2. Creates a cryptographically signed emergency event
+3. Hashes the payload with SHA-256
+4. Signs it with CAR-001's private key
+5. Submits it to the blockchain
+6. Broadcasts it to other vehicles via the broker
+
+
+You'll see:
+
+  [Step 1] Generating unique event ID...
+  [Step 2] Canonical payload (ABI-encoded)... 224 bytes
+  [Step 3] SHA-256 hash of payload...
+  [Step 4] ECDSA signature (signed with private key)...
+  [Step 5] Submitting to blockchain...
+  [Step 6] Broadcasting emergency via broker...
+
+────────────────────────────────────────────────────────────────────────────────
+
+Step 4: Run Vehicle B (Receives & Verifies)
+
+Open Terminal 4 and run:
+
+// bash
+cd C:\avi-major-project
+venv\Scripts\activate
+python scripts/run_vehicle.py CAR-002 --accident-after 0
+
+What this does: Runs Vehicle CAR-002 as an independent process. It never triggers an accident ( --accident-after 0 ). Instead, it:
+1. Subscribes to emergency broadcasts
+2. Receives CAR-001's emergency
+3. Independently verifies it through 12 steps
+4. Shows hash comparison (computed vs claimed)
+5. Shows signature verification (recovering signer address)
+
+You'll see:
+
+  [Step 3] Computing SHA-256 hash...
+    Computed:    0x9c22ff5f...
+    Claimed:     0x9c22ff5f...
+    Hash match:  ✓ YES — payload integrity verified
+ 
+  [Step 4] Verifying ECDSA signature...
+    Recovered signer:  0xAb5801a7...
+    Claimed sender:    0xAb5801a7...
+    Signature valid:   ✓ YES — sender identity confirmed
+ 
+  ✓ VERIFIED — Emergency from CAR-001 is AUTHENTIC
+
+────────────────────────────────────────────────────────────────────────────────
+
+Step 5 (Optional): Run Vehicle C
+
+If you have a 5th terminal:
+
+// bash
+cd C:\avi-major-project
+venv\Scripts\activate
+python scripts/run_vehicle.py CAR-003 --accident-after 0
+
+What this does: Same as CAR-002 — independently verifies the same emergency. This demonstrates that each vehicle verifies on its own without a central authority.
+
+────────────────────────────────────────────────────────────────────────────────
+
+📋 Quick Copy-Paste Summary
+
+┌────────────┬─────────────────────────────────────────────────────────────┬───────────────────────────┐
+│ Terminal   │ Command                                                     │ Purpose                   │
+├────────────┼─────────────────────────────────────────────────────────────┼───────────────────────────┤
+│ Terminal 1 │ ganache --port 8545 --chain.chainId 1337                    │ Start blockchain          │
+│            │ --wallet.totalAccounts 10                                   │                           │
+│ Terminal 2 │ python scripts/run_broker.py                                │ Start message broker      │
+│ Terminal 3 │ python scripts/run_vehicle.py CAR-001 --accident-after 5    │ Vehicle A (triggers       │
+│            │                                                             │ accident)                 │
+│ Terminal 4 │ python scripts/run_vehicle.py CAR-002 --accident-after 0    │ Vehicle B (verifies)      │
+│ Terminal 5 │ python scripts/run_vehicle.py CAR-003 --accident-after 0    │ Vehicle C (verifies)      │
+└────────────┴─────────────────────────────────────────────────────────────┴───────────────────────────┘
+
+────────────────────────────────────────────────────────────────────────────────
+
+🎯 What to Point Out to Your Guide
+
+When the accident happens, highlight these in each terminal:
+
+Terminal 3 (CAR-001):
+- Shows the SHA-256 hash being computed from the payload
+- Shows the ECDSA signature being created with the private key
+- Shows blockchain submission
+
+Terminal 4 (CAR-002):
+- Shows the SHA-256 hash being recomputed independently
+- Hashes match → integrity verified
+- Signature recovered → identity verified
+- Blockchain queried → record exists → fully verified
+
+This proves: No central server told CAR-002 to trust CAR-001. CAR-002 verified everything independently using only cryptography and blockchain.
+

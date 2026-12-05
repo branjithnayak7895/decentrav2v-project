@@ -1,0 +1,11 @@
+web3>=6.15.0
+eth-account>=0.11.0
+eth-abi>=5.0.0
+eth-hash[pycryptodome]>=0.5.2
+mnemonic>=0.21
+python-dotenv>=1.0.0
+streamlit>=1.30.0
+pytest>=8.0.0
+pytest-cov>=4.1.0
+py-solc-x>=2.0.2
+websockets>=12.0
